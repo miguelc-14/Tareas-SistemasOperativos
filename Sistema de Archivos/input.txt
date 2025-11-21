@@ -1,0 +1,84 @@
+# ============================================
+# Sección 1: Creación y escritura básica
+# ============================================
+
+# Creamos dos archivos y verificamos el listado
+CREATE archivo1.txt 50
+CREATE archivo2.txt 100
+LIST
+
+# Escribimos en el primer archivo desde el offset 0
+WRITE archivo1.txt 0 "Hola mundo"
+READ archivo1.txt 0 11
+LIST
+
+# ============================================
+# Sección 2: Escrituras con distintos offsets
+# ============================================
+
+# Escribimos en archivo2 en diferentes posiciones
+WRITE archivo2.txt 0 "Inicio-"
+WRITE archivo2.txt 7 "Mitad-"
+WRITE archivo2.txt 13 "Final"
+READ archivo2.txt 0 25
+
+# ============================================
+# Sección 3: Eliminación y reutilización lógica
+# ============================================
+
+# Eliminamos archivo1 y verificamos que ya no aparece
+DELETE archivo1.txt
+LIST
+
+# Intentamos leer archivo1 después de borrarlo (debe dar error)
+READ archivo1.txt 0 10
+
+# ============================================
+# Sección 4: Manejo de errores comunes
+# ============================================
+
+# 4.1 Archivo inexistente
+READ no_existe.txt 0 10
+DELETE no_existe.txt
+
+# 4.2 Crear con nombre duplicado
+CREATE archivo2.txt 30      # Ya existía desde la sección 1
+
+# 4.3 Escritura que sobrepasa el tamaño del archivo
+CREATE pequeno.txt 5
+WRITE pequeno.txt 0 "1234567"   # Texto más grande que el archivo
+READ pequeno.txt 0 10
+
+# 4.4 Lectura fuera de los límites del archivo
+CREATE limites.txt 10
+WRITE limites.txt 0 "0123456789"   # 10 bytes exactos
+READ limites.txt 5 20              # Pide más allá del final
+
+# ============================================
+# Sección 5: Escenario más grande
+# ============================================
+
+# Creamos varios archivos pequeños
+CREATE a.txt 20
+CREATE b.txt 30
+CREATE c.txt 40
+
+WRITE a.txt 0 "AAAAA"
+WRITE b.txt 0 "BBBBB"
+WRITE c.txt 0 "CCCCC"
+
+READ a.txt 0 10
+READ b.txt 0 10
+READ c.txt 0 10
+
+LIST
+
+# Borramos uno intermedio y verificamos que los otros sobreviven
+DELETE b.txt
+LIST
+
+# ============================================
+# Fin del script
+# ============================================
+
+EXIT

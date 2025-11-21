@@ -1,0 +1,5 @@
+services:
+  memsim:
+    build: .
+    container_name: memsim
+    working_dir: /app

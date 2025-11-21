@@ -1,0 +1,75 @@
+# ============================================
+# Sección 1: Fragmentación + REALLOC
+# ============================================
+
+# Reservamos varios bloques contiguos
+ALLOC A 200
+ALLOC B 300
+ALLOC C 100
+
+# --- FREE B: genera un hueco en medio (fragmentación externa) ---
+PRINT                   # ANTES de FREE B
+FREE B
+PRINT                   # DESPUÉS de FREE B
+
+# --- REALLOC A: intentamos expandir A dentro del hueco de B ---
+REALLOC A 260
+PRINT                   # DESPUÉS de REALLOC A 260
+
+# --- REALLOC C: reducimos C para generar hueco pequeño y coalescing ---
+REALLOC C 50
+PRINT                   # DESPUÉS de REALLOC C 50
+
+# Reservamos otro bloque que luego intentaremos agrandar
+ALLOC D 180
+
+# --- REALLOC D: según la estrategia puede crecer in-place o mudarse ---
+PRINT                   # ANTES de REALLOC D 260
+REALLOC D 260
+PRINT                   # DESPUÉS de REALLOC D 260
+
+# ============================================
+# Sección 2: Fuga de memoria (LEAK)
+# ============================================
+
+# LEAK se deja sin liberar a propósito (fuga de memoria)
+ALLOC LEAK 150
+
+# TMP1 se usa y libera correctamente
+ALLOC TMP1 50
+
+# --- FREE TMP1: se libera el bloque temporal, LEAK sigue ocupando ---
+PRINT                   # ANTES de FREE TMP1
+FREE TMP1
+PRINT                   # DESPUÉS de FREE TMP1
+
+# ============================================
+# Sección 3: Manejo de errores
+# ============================================
+
+# 3.1 FREE de variable inexistente
+
+FREE UNKNOWN
+
+
+# 3.2 REALLOC de variable inexistente
+
+REALLOC UNKNOWN 123
+
+# 3.3 ALLOC con nombre duplicado (A ya existe desde la sección 1)
+ALLOC A 10              # Error: variable 'A' ya existe 
+
+# 3.4 Doble FREE y REALLOC de bloque ya liberado
+ALLOC DF 60
+
+PRINT                   # ANTES de primer FREE DF
+FREE DF
+PRINT                   # DESPUÉS de primer FREE DF (DF pasa a LIBRE / se coalesce si aplica)
+
+FREE DF                 # Segundo Free
+
+REALLOC DF 100          # REALLOC de una variable inexistente 
+
+
+# 3.5 Pedido demasiado grande para el pool (probable out of memory)
+ALLOC BIG 3000          # Error: no hay bloque libre suficiente
